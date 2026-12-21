@@ -1,0 +1,20 @@
+# Java / Maven
+backend/target/
+*.class
+*.log
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Local secrets / environment
+.env
+.env.*
+!.env.example
+.copilot-specs-cache/

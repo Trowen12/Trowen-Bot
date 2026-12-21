@@ -1,0 +1,163 @@
+
+server:
+  address: ${FOREXBOT_BIND_ADDRESS:127.0.0.1}
+  port: 8082
+
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  application:
+    name: forex-trading-bot
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:55432/forexbot}
+    username: ${POSTGRES_USER:forexbot}
+    password: ${POSTGRES_PASSWORD:local_dev_only_change_me}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+forexbot:
+  news:
+    provider-url: ${NEWS_PROVIDER_URL:}
+    provider-token: ${NEWS_PROVIDER_TOKEN:}
+    provider-timeout-ms: ${NEWS_PROVIDER_TIMEOUT_MS:10000}
+    provider-poll-ms: ${NEWS_PROVIDER_POLL_MS:300000}
+    provider-poll-initial-delay-ms: ${NEWS_PROVIDER_POLL_INITIAL_DELAY_MS:30000}
+    ingest-token: ${NEWS_INGEST_TOKEN:}
+    intelligence-poll-ms: ${NEWS_INTELLIGENCE_POLL_MS:300000}
+    intelligence-poll-initial-ms: ${NEWS_INTELLIGENCE_POLL_INITIAL_MS:45000}
+    providers:
+      trading-economics:
+        client: ${TRADING_ECONOMICS_CLIENT:}
+        secret: ${TRADING_ECONOMICS_SECRET:}
+        guest: ${TRADING_ECONOMICS_GUEST:false}
+        timeout-ms: ${TRADING_ECONOMICS_TIMEOUT_MS:10000}
+      finnhub:
+        api-key: ${FINNHUB_API_KEY:}
+        timeout-ms: ${FINNHUB_TIMEOUT_MS:10000}
+      forex-news-api:
+        api-key: ${FOREX_NEWS_API_KEY:}
+      showmytrades:
+        enabled: ${SHOWMYTRADES_ENABLED:true}
+        timeout-ms: ${SHOWMYTRADES_TIMEOUT_MS:10000}
+      marketaux:
+        api-key: ${MARKETAUX_API_KEY:}
+        enabled: ${MARKETAUX_ENABLED:true}
+        daily-request-limit: ${MARKETAUX_DAILY_REQUEST_LIMIT:100}
+        timeout-ms: ${MARKETAUX_TIMEOUT_MS:10000}
+      fmp:
+        api-key: ${FMP_API_KEY:}
+        enabled: ${FMP_ENABLED:false}
+      fxmacrodata:
+        api-key: ${FXMACRODATA_API_KEY:}
+      fxnewsbias:
+        api-key: ${FXNEWSBIAS_API_KEY:}
+
+  execution:
+    bridge-token: ${MT5_BRIDGE_TOKEN:}
+    operator-token: ${EXECUTION_OPERATOR_TOKEN:}
+    live-enabled: ${FOREXBOT_LIVE_TRADING_ENABLED:false}
+
+  strategy:
+    enabled: ${FOREXBOT_STRATEGY_ENABLED:true}
+    command-production-enabled: ${FOREXBOT_COMMAND_PRODUCTION_ENABLED:false}
+    scan-delay-ms: ${FOREXBOT_STRATEGY_SCAN_DELAY_MS:30000}
+    minimum-candles: ${FOREXBOT_STRATEGY_MINIMUM_CANDLES:60}
+
+  risk:
+    risk-per-trade: ${FOREXBOT_RISK_PER_TRADE:0.0025}
+    minimum-risk-usd: ${FOREXBOT_MIN_RISK_USD:0.50}
+    maximum-risk-usd: ${FOREXBOT_MAX_RISK_USD:2.00}
+    minimum-risk-reward-ratio: ${FOREXBOT_MINIMUM_RISK_REWARD_RATIO:1.5}
+    max-daily-loss: ${FOREXBOT_MAX_DAILY_LOSS:0.01}
+    max-weekly-loss: ${FOREXBOT_MAX_WEEKLY_LOSS:0.05}
+    max-drawdown: ${FOREXBOT_MAX_DRAWDOWN:0.10}
+    max-open-positions: ${FOREXBOT_MAX_OPEN_POSITIONS:2}
+    max-aggregate-open-risk: ${FOREXBOT_MAX_AGGREGATE_OPEN_RISK:0.02}
+    max-currency-exposure-lots: ${FOREXBOT_MAX_CURRENCY_EXPOSURE_LOTS:3.0}
+    max-spread-ticks: ${FOREXBOT_MAX_SPREAD_TICKS:30}
+    max-slippage-ticks: ${FOREXBOT_MAX_SLIPPAGE_TICKS:5}
+    minimum-free-margin-ratio: ${FOREXBOT_MIN_FREE_MARGIN_RATIO:0.25}
+    max-consecutive-losses: ${FOREXBOT_MAX_CONSECUTIVE_LOSSES:3}
+
+    closed-history-max-age-seconds: ${FOREXBOT_CLOSED_HISTORY_MAX_AGE_SECONDS:120}
+    account-max-age-seconds: ${FOREXBOT_ACCOUNT_MAX_AGE_SECONDS:30}
+    market-tick-max-age-seconds: ${FOREXBOT_MARKET_TICK_MAX_AGE_SECONDS:15}
+    position-snapshot-max-age-seconds: ${FOREXBOT_POSITION_SNAPSHOT_MAX_AGE_SECONDS:30}
+    symbol-spec-max-age-seconds: ${FOREXBOT_SYMBOL_SPEC_MAX_AGE_SECONDS:90}
+    news-max-age-seconds: ${FOREXBOT_NEWS_MAX_AGE_SECONDS:3600}
+
+    news-restriction-before-minutes: ${FOREXBOT_NEWS_RESTRICTION_BEFORE_MINUTES:30}
+    news-restriction-after-minutes: ${FOREXBOT_NEWS_RESTRICTION_AFTER_MINUTES:30}
+    # When no news provider is configured the bot runs a disclosed
+    # technical-only mode and does not block entries. Set to true to restore
+    # fail-closed behaviour until a provider is connected.
+    block-when-news-unavailable: ${FOREXBOT_BLOCK_WHEN_NEWS_UNAVAILABLE:false}
+
+    live:
+      risk-per-trade: ${FOREXBOT_LIVE_RISK_PER_TRADE:0.001}
+      minimum-risk-usd: ${FOREXBOT_LIVE_MIN_RISK_USD:0.50}
+      maximum-risk-usd: ${FOREXBOT_LIVE_MAX_RISK_USD:2.00}
+      minimum-risk-reward-ratio: ${FOREXBOT_LIVE_MINIMUM_RISK_REWARD_RATIO:1.5}
+      max-daily-loss: ${FOREXBOT_LIVE_MAX_DAILY_LOSS:0.005}
+      max-weekly-loss: ${FOREXBOT_LIVE_MAX_WEEKLY_LOSS:0.01}
+      max-drawdown: ${FOREXBOT_LIVE_MAX_DRAWDOWN:0.05}
+      max-open-positions: ${FOREXBOT_LIVE_MAX_OPEN_POSITIONS:1}
+      max-aggregate-open-risk: ${FOREXBOT_LIVE_MAX_AGGREGATE_OPEN_RISK:0.001}
+      max-currency-exposure-lots: ${FOREXBOT_LIVE_MAX_CURRENCY_EXPOSURE_LOTS:1.0}
+      max-spread-ticks: ${FOREXBOT_LIVE_MAX_SPREAD_TICKS:20}
+      max-slippage-ticks: ${FOREXBOT_LIVE_MAX_SLIPPAGE_TICKS:3}
+      minimum-free-margin-ratio: ${FOREXBOT_LIVE_MINIMUM_FREE_MARGIN_RATIO:0.5}
+      max-consecutive-losses: ${FOREXBOT_LIVE_MAX_CONSECUTIVE_LOSSES:2}
+
+  ai:
+    provider: ${AI_PROVIDER:GEMINI}
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-2.0-flash}
+    provider-url: ${AI_PROVIDER_URL:}
+    provider-token: ${AI_PROVIDER_TOKEN:${OPENAI_API_KEY:}}
+    provider-type: ${AI_PROVIDER_TYPE:auto}
+    model: ${AI_PROVIDER_MODEL:${AI_MODEL:gpt-4o-mini}}
+    timeout-ms: ${AI_PROVIDER_TIMEOUT_MS:15000}
+
+  management:
+    enabled: ${FOREXBOT_MANAGEMENT_ENABLED:true}
+    scan-delay-ms: ${FOREXBOT_MANAGEMENT_SCAN_DELAY_MS:30000}
+    initial-delay-ms: ${FOREXBOT_MANAGEMENT_INITIAL_DELAY_MS:45000}
+    break-even-trigger-ticks: ${FOREXBOT_BE_TRIGGER_TICKS:30}
+    break-even-offset-ticks: ${FOREXBOT_BE_OFFSET_TICKS:5}
+    trailing-stop-ticks: ${FOREXBOT_TRAILING_STOP_TICKS:60}
+    max-holding-minutes: ${FOREXBOT_MAX_HOLDING_MINUTES:0}
+    max-floating-loss-percent: ${FOREXBOT_MAX_FLOATING_LOSS_PERCENT:0}
+    command-lifetime-seconds: ${FOREXBOT_MANAGEMENT_COMMAND_LIFETIME_SECONDS:60}
+
+  market-data:
+    broker-time-zones: ${MT5_BROKER_TIME_ZONES:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
