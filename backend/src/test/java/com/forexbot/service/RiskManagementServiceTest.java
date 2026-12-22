@@ -319,11 +319,16 @@ class RiskManagementServiceTest {
     }
 
     @Test
-    void doesNotEnhanceDollarRiskDuringConsecutiveLosses() {
-        Mt5ClosedTrade loss = new Mt5ClosedTrade();
-        loss.setRealizedPnl(new BigDecimal("-1"));
+    void doesNotBlockTradingOrEnhanceDollarRiskDuringConsecutiveLosses() {
+        List<Mt5ClosedTrade> losses = java.util.stream.IntStream.range(0, 3)
+                .mapToObj(ignored -> {
+                    Mt5ClosedTrade loss = new Mt5ClosedTrade();
+                    loss.setRealizedPnl(new BigDecimal("-1"));
+                    return loss;
+                })
+                .toList();
         when(closedTrades.findTop100ByAccountIdAndBrokerServerAndTerminalIdOrderByClosedAtDesc(
-                "server:1", "server", "terminal")).thenReturn(List.of(loss));
+                "server:1", "server", "terminal")).thenReturn(losses);
         TradeProposal strongProposal = new TradeProposal(
                 "TREND_FOLLOWING", "EURUSD", "EURUSD.a", "M15", "BUY",
                 "Trend aligned", new BigDecimal("1.1000"), new BigDecimal("1.0990"),
