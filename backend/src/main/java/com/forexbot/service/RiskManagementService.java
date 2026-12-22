@@ -95,14 +95,14 @@ public class RiskManagementService {
                     policy.minimumRiskRewardRatio(), policy.maxDailyLoss(), policy.maxWeeklyLoss(),
                     policy.maxDrawdown(), policy.maxOpenPositions(), policy.maxAggregateOpenRisk(),
                     policy.maxCurrencyExposureLots(), policy.maxSpreadTicks(), policy.maxSlippageTicks(),
-                    policy.minimumFreeMarginRatio(), policy.maxConsecutiveLosses())
+                    policy.minimumFreeMarginRatio())
                 || !validRiskLimits(
                     livePolicy.riskPerTrade(), MAX_LIVE_RISK_PER_TRADE,
                     livePolicy.minimumRiskRewardRatio(), livePolicy.maxDailyLoss(),
                     livePolicy.maxWeeklyLoss(), livePolicy.maxDrawdown(), livePolicy.maxOpenPositions(),
                     livePolicy.maxAggregateOpenRisk(), livePolicy.maxCurrencyExposureLots(),
                     livePolicy.maxSpreadTicks(), livePolicy.maxSlippageTicks(),
-                    livePolicy.minimumFreeMarginRatio(), livePolicy.maxConsecutiveLosses())
+                    livePolicy.minimumFreeMarginRatio())
                 || !validDollarRiskRange(policy.minimumRiskUsd(), policy.maximumRiskUsd())
                 || !validDollarRiskRange(livePolicy.minimumRiskUsd(), livePolicy.maximumRiskUsd())
                 || policy.closedHistoryMaxAgeSeconds() < 1
@@ -129,8 +129,7 @@ public class RiskManagementService {
             BigDecimal maxCurrencyExposureLots,
             BigDecimal maxSpreadTicks,
             BigDecimal maxSlippageTicks,
-            BigDecimal minimumFreeMarginRatio,
-            int maxConsecutiveLosses) {
+            BigDecimal minimumFreeMarginRatio) {
         return riskPerTrade != null && riskPerTrade.signum() > 0
                 && riskPerTrade.compareTo(maximumRiskPerTrade) <= 0
                 && minimumRiskRewardRatio != null && minimumRiskRewardRatio.signum() > 0
@@ -141,8 +140,7 @@ public class RiskManagementService {
                 && maxSpreadTicks != null && maxSpreadTicks.signum() > 0
                 && maxSlippageTicks != null && maxSlippageTicks.signum() > 0
                 && minimumFreeMarginRatio != null && minimumFreeMarginRatio.signum() >= 0
-                && minimumFreeMarginRatio.compareTo(BigDecimal.ONE) < 0
-                && maxConsecutiveLosses >= 1;
+                && minimumFreeMarginRatio.compareTo(BigDecimal.ONE) < 0;
     }
 
     public RiskAssessment assess(
@@ -294,9 +292,6 @@ public class RiskManagementService {
                 .findTop100ByAccountIdAndBrokerServerAndTerminalIdOrderByClosedAtDesc(
                         account.getId(), account.getBrokerServer(), account.getTerminalId());
         int consecutiveLosses = countConsecutiveLosses(closedTrades);
-        if (consecutiveLosses >= limits.maxConsecutiveLosses()) {
-            reasons.add("CONSECUTIVE_LOSS_LIMIT: Consecutive-loss limit reached");
-        }
 
         List<Mt5PositionSnapshot> positions =
                 positionRepository.findByAccountIdAndBrokerServerAndTerminalIdAndActiveTrueOrderByPositionTicketAsc(
@@ -828,7 +823,6 @@ public class RiskManagementService {
                     livePolicy.maxOpenPositions(), livePolicy.maxAggregateOpenRisk(),
                     livePolicy.maxCurrencyExposureLots(), livePolicy.maxSpreadTicks(),
                     livePolicy.maxSlippageTicks(), livePolicy.minimumFreeMarginRatio(),
-                    livePolicy.maxConsecutiveLosses(),
                     livePolicy.minimumRiskUsd(), livePolicy.maximumRiskUsd());
         }
         return new RiskLimits(
@@ -837,7 +831,6 @@ public class RiskManagementService {
                 policy.maxOpenPositions(), policy.maxAggregateOpenRisk(),
                 policy.maxCurrencyExposureLots(), policy.maxSpreadTicks(),
                 policy.maxSlippageTicks(), policy.minimumFreeMarginRatio(),
-                policy.maxConsecutiveLosses(),
                 policy.minimumRiskUsd(), policy.maximumRiskUsd());
     }
 
@@ -930,7 +923,6 @@ public class RiskManagementService {
             BigDecimal maxSpreadTicks,
             BigDecimal maxSlippageTicks,
             BigDecimal minimumFreeMarginRatio,
-            int maxConsecutiveLosses,
             BigDecimal minimumRiskUsd,
             BigDecimal maximumRiskUsd) {}
 }
